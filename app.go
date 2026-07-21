@@ -271,7 +271,7 @@ func (a *App) CekGejala(nama string, umur string, gender string, whatsapp string
 		return fmt.Sprintf("Prediksi berhasil, tetapi gagal menyimpan hasil ke database: %v", err)
 	}
 
-	return fmt.Sprintf("✅ HASIL TES\n\nNama: %s\nUmur: %s\nGender: %s\nWhatsapp: %s\nStatus: %s\nConfidence: %.2f%%\nWaktu Proses: %.0f ms", record.Nama, record.Umur, record.Gender, record.Whatsapp, record.Status, record.Confidence, record.ProcessTimeMs)
+	return fmt.Sprintf("HASIL TES\n\nNama: %s\nUmur: %s\nGender: %s\nWhatsapp: %s\nStatus: %s\nConfidence: %.2f%%\nWaktu Proses: %.0f ms", record.Nama, record.Umur, record.Gender, record.Whatsapp, record.Status, record.Confidence, record.ProcessTimeMs)
 }
 
 // SendWhatsApp membuka URL wa.me via perintah OS agar Wails/desktop membuka browser/WhatsApp
@@ -280,7 +280,7 @@ func (a *App) SendWhatsApp(phone string, message string) string {
 		return "Nomor WhatsApp kosong"
 	}
 
-	u := fmt.Sprintf("https://wa.me/%s?text=%s", strings.TrimSpace(phone), url.QueryEscape(message))
+	u := fmt.Sprintf("https://wa.me/62%s?text=%s", strings.TrimSpace(phone), url.QueryEscape(message))
 
 	// Try multiple open methods on Windows for better compatibility
 	var lastErr error
