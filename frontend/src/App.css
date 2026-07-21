@@ -138,6 +138,35 @@ body {
   transition: all 0.2s ease;
 }
 
+.phone-input-group {
+  display: flex;
+  align-items: center;
+  border: 3px solid #80cbc4;
+  border-radius: 10px;
+  background-color: #fff;
+  overflow: hidden;
+}
+
+.phone-prefix {
+  padding: 0 12px;
+  color: #00796b;
+  font-weight: 800;
+  font-size: 16px;
+  background-color: #f3f9f8;
+  border-right: 2px solid #80cbc4;
+  white-space: nowrap;
+}
+
+.phone-input {
+  border: 0;
+  border-radius: 0;
+  flex: 1;
+}
+
+.phone-input-group:focus-within {
+  border-color: #ff80ab;
+}
+
 .game-input:focus, .game-select:focus {
   border-color: #ff80ab;
   background-color: #fff8fa;
