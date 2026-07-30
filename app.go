@@ -67,6 +67,61 @@ func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
 }
 
+// CaptureUSBCamera mengambil satu frame langsung dari kamera USB melalui
+func (a *App) CaptureUSBCamera() (string, error) {
+	device := strings.TrimSpace(os.Getenv("CAMERA_DEVICE"))
+	if device == "" {
+		device = "/dev/video0"
+	}
+
+	parentCtx := a.ctx
+	if parentCtx == nil {
+		parentCtx = context.Background()
+	}
+
+	captureCtx, cancel := context.WithTimeout(parentCtx, 15*time.Second)
+	defer cancel()
+
+	var imageBuffer bytes.Buffer
+	var errorBuffer bytes.Buffer
+
+	cmd := exec.CommandContext(
+		captureCtx,
+		"ffmpeg",
+		"-hide_banner",
+		"-loglevel", "error",
+		"-f", "v4l2",
+		"-video_size", "1280x720",
+		"-i", device,
+		"-frames:v", "1",
+		"-an",
+		"-f", "image2pipe",
+		"-vcodec", "mjpeg",
+		"pipe:1",
+	)
+	cmd.Stdout = &imageBuffer
+	cmd.Stderr = &errorBuffer
+
+	if err := cmd.Run(); err != nil {
+		if captureCtx.Err() == context.DeadlineExceeded {
+			return "", fmt.Errorf("kamera %s tidak merespons dalam 15 detik", device)
+		}
+
+		detail := strings.TrimSpace(errorBuffer.String())
+		if detail == "" {
+			detail = err.Error()
+		}
+		return "", fmt.Errorf("gagal mengambil foto dari %s: %s", device, detail)
+	}
+
+	if imageBuffer.Len() == 0 {
+		return "", fmt.Errorf("kamera %s tidak menghasilkan gambar", device)
+	}
+
+	encoded := base64.StdEncoding.EncodeToString(imageBuffer.Bytes())
+	return "data:image/jpeg;base64," + encoded, nil
+}
+
 func defaultDBPath() string {
 	if value := strings.TrimSpace(os.Getenv("DB_PATH")); value != "" {
 		return value
